@@ -1,131 +1,129 @@
 #include <iostream>
 #include <Windows.h>
 #include <cstdlib>
+#include <cctype>
+#include <sstream>
+#include <io.h>
+#include <fcntl.h>
+#include <string>
 
-void allocate(int*& ptr, int size)
+// 4 Задание
+bool FindWord(const std::wstring& proposal, const std::wstring& word)
 {
-    ptr = new int[size];
+    std::wstring currentWord = L"";
+    for (wchar_t i: proposal)
+    {
+        if (iswalnum(i))
+        {
+            currentWord += i;
+        }
+        else
+        {
+            if (!currentWord.empty())
+            {
+                if (currentWord == word)
+                {
+                    return true;
+                }
+                currentWord = L"";
+            }
+        }
+    }
+    if (!currentWord.empty() && currentWord == word)
+    {
+        return true;
+    }
+    return false;
 }
 
-void fillRandom(int* ptr, int size)
+// 5 Задание
+bool FindWordIgnoreCase(const std::wstring& proposal, const std::wstring& word)
 {
-    for (int i = 0; i < size; ++i)
-    {
-        ptr[i] = rand() % 15;
-    }
-}
+    std::wstring proposalLower = proposal;
+    std::wstring wordLower = word;
 
-void print(const int* ptr, int size)
-{
-    for (int i = 0; i < size; ++i)
+    for (wchar_t& i : proposalLower)
     {
-        std::cout << ptr[i] << " ";
+        i = towlower(i);
     }
-}
-
-void destroy(int*& ptr)
-{
-    delete[] ptr;
-    ptr = nullptr;
-}
-
-void pushBack(int*& ptr, int& size, int value)
-{
-    int* newPtr = new int[size + 1];
-    for (int i = 0; i < size; ++i)
+    for (wchar_t& i : wordLower)
     {
-        newPtr[i] = ptr[i];
+        i = towlower(i);
     }
-    newPtr[size] = value;
-    delete[] ptr;
-    ptr = newPtr;
-    ++size;
-}
-
-void insertAt(int*& ptr, int& size, int index, int value)
-{
-    if (index < 0 || index > size)
-    {
-        std::cout << "Неверный индекс для вставки";
-        return;
-    }
-    int* newPtr = new int[size + 1];
-    for (int i = 0; i < index; ++i)
-    {
-        newPtr[i] = ptr[i];
-    }
-    newPtr[index] = value;
-    for (int i = index; i < size; ++i)
-    {
-        newPtr[i + 1] = ptr[i];
-    }
-    delete[] ptr;
-    ptr = newPtr;
-    ++size;
-}
-void removeAt(int*& ptr, int& size, int index)
-{
-    if (index < 0 || index >= size)
-    {
-        std::cout << "Неверный индекс для удаления";
-        return;
-    }
-    if (size == 1) {
-        delete[] ptr;
-        ptr = nullptr;
-        size = 0;
-        return;
-    }
-    int* newPtr = new int[size - 1];
-    for (int i = 0; i < index; ++i)
-    {
-        newPtr[i] = ptr[i];
-    }
-    for (int i = index + 1; i < size; ++i)
-    {
-        newPtr[i - 1] = ptr[i];
-    }
-    delete[] ptr;
-    ptr = newPtr;
-    --size;
+    return FindWord(proposalLower, wordLower);
 }
 
 int main()
 {
-    SetConsoleCP(CP_UTF8);
-    SetConsoleOutputCP(CP_UTF8);
+    setlocale(LC_ALL, "ru-RU");
+    _setmode(_fileno(stdin), _O_U16TEXT);
+    _setmode(_fileno(stdout), _O_U16TEXT);
 
-    int size = 5;
-    int* ptr = nullptr;
+    std::wstring proposal;
+    std::wcout << L"Введите предложение: ";
+    std::getline(std::wcin, proposal);
 
-    //Задание 1
-    allocate(ptr, size);
+    // 1 Задание
+    std::wstring result;
+    bool NewWord = true;
+    for (wchar_t i : proposal)
+    {
+        if (iswalpha(i))
+        {
+            if (NewWord)
+            {
+                result += towupper(i);
+                NewWord = false;
+            }
+            else
+            {
+                result += towlower(i);
+            }
+        }
+        else
+        {
+            result += i;
+            NewWord = true;
+        }
+    }
 
-    //Задание 2
-    fillRandom(ptr, size);
+    //2 Задание
+    if (proposal.empty())
+    {
+        std::wcout << L"Строка пустая";
+        return 0;
+    }
 
-    //Задание3
-    print(ptr, size);
+    // 3 Задание
+    if (result.back() != '.')
+    {
+        result += '.';
+    }
+    std::wcout << L"Строка с изменениями: " << result;
 
-    //Задание 5
-    pushBack(ptr, size, 42);
-    std::cout << "\n";
-    print(ptr, size);
+    std::wstring searchWord;
+    std::wcout << L"\nВведите слово для поиска: ";
+    std::wcin >> searchWord;
 
-    //Задание 6
-    insertAt(ptr, size, 3, 52);
-    std::cout << "\n";
-    print(ptr, size);
+    // 4 Задание
+    if (FindWord(result, searchWord))
+    {
+        std::wcout << L"Слово найдено (с учётом регистра).\n";
+    }
+    else
+    {
+        std::wcout << L"Слово не найдено (с учётом регистра).\n";
+    }
 
-    //Задание 7
-    removeAt(ptr, size, size - 1);
-    std::cout << "\n";
-    print(ptr, size);
-
-    //Задание 4
-    destroy(ptr);
-    std::cout << "\n";
-    std::cout << "ptr = " << ptr << ", size = " << size;
+    // 5 Задание
+    if (FindWordIgnoreCase(result, searchWord))
+    {
+        std::wcout << L"Слово найдено (без учёта регистра).\n";
+    }
+    else
+    {
+        std::wcout << L"Слово не найдено (без учёта регистра).\n";
+    }
 
     return 0;
 }
@@ -578,4 +576,125 @@ int main()
     std::cout << "Положительных элементов: " << positives << "\n";
     std::cout << "Отрицательных элементов: " << negatives << "\n";
     std::cout << "Нулевых элементов: " << zeros << "\n";
+    }*/
+
+/*void allocate(int*& ptr, int size)
+    {
+        ptr = new int[size];
+    }
+
+    void fillRandom(int* ptr, int size)
+    {
+        for (int i = 0; i < size; ++i)
+        {
+            ptr[i] = rand() % 15;
+        }
+    }
+
+    void print(const int* ptr, int size)
+    {
+        for (int i = 0; i < size; ++i)
+        {
+            std::cout << ptr[i] << " ";
+        }
+    }
+
+    void destroy(int*& ptr)
+    {
+        delete[] ptr;
+        ptr = nullptr;
+    }
+
+    void pushBack(int*& ptr, int& size, int value)
+    {
+        int* newPtr = new int[size + 1];
+        for (int i = 0; i < size; ++i)
+        {
+            newPtr[i] = ptr[i];
+        }
+        newPtr[size] = value;
+        delete[] ptr;
+        ptr = newPtr;
+        ++size;
+    }
+
+    void insertAt(int*& ptr, int& size, int index, int value)
+    {
+        if (index < 0 || index > size)
+        {
+            std::cout << "Неверный индекс для вставки";
+            return;
+        }
+        int* newPtr = new int[size + 1];
+        for (int i = 0; i < index; ++i)
+        {
+            newPtr[i] = ptr[i];
+        }
+        newPtr[index] = value;
+        for (int i = index; i < size; ++i)
+        {
+            newPtr[i + 1] = ptr[i];
+        }
+        delete[] ptr;
+        ptr = newPtr;
+        ++size;
+    }
+    void removeAt(int*& ptr, int& size, int index)
+    {
+        if (index < 0 || index >= size)
+        {
+            std::cout << "Неверный индекс для удаления";
+            return;
+        }
+        if (size == 1) {
+            delete[] ptr;
+            ptr = nullptr;
+            size = 0;
+            return;
+        }
+        int* newPtr = new int[size - 1];
+        for (int i = 0; i < index; ++i)
+        {
+            newPtr[i] = ptr[i];
+        }
+        for (int i = index + 1; i < size; ++i)
+        {
+            newPtr[i - 1] = ptr[i];
+        }
+        delete[] ptr;
+        ptr = newPtr;
+        --size;
+
+            int size = 5;
+    int* ptr = nullptr;
+
+    //Задание 1
+    allocate(ptr, size);
+
+    //Задание 2
+    fillRandom(ptr, size);
+
+    //Задание3
+    print(ptr, size);
+
+    //Задание 5
+    pushBack(ptr, size, 42);
+    std::cout << "\n";
+    print(ptr, size);
+
+    //Задание 6
+    insertAt(ptr, size, 3, 52);
+    std::cout << "\n";
+    print(ptr, size);
+
+    //Задание 7
+    removeAt(ptr, size, size - 1);
+    std::cout << "\n";
+    print(ptr, size);
+
+    //Задание 4
+    destroy(ptr);
+    std::cout << "\n";
+    std::cout << "ptr = " << ptr << ", size = " << size;
+
     }*/
