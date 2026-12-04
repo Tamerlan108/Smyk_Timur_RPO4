@@ -6,51 +6,21 @@
 #include <io.h>
 #include <fcntl.h>
 #include <string>
+#include <clocale>
 
-// 4 Задание
-bool FindWord(const std::wstring& proposal, const std::wstring& word)
+void sentence1()
 {
-    std::wstring currentWord = L"";
-    for (wchar_t i: proposal)
-    {
-        if (iswalnum(i))
-        {
-            currentWord += i;
-        }
-        else
-        {
-            if (!currentWord.empty())
-            {
-                if (currentWord == word)
-                {
-                    return true;
-                }
-                currentWord = L"";
-            }
-        }
-    }
-    if (!currentWord.empty() && currentWord == word)
-    {
-        return true;
-    }
-    return false;
+    std::wcout << L"Фарит крутой\n";
 }
 
-// 5 Задание
-bool FindWordIgnoreCase(const std::wstring& proposal, const std::wstring& word)
+void sentence2()
 {
-    std::wstring proposalLower = proposal;
-    std::wstring wordLower = word;
+    std::wcout << L"Декабрь габела\n";
+}
 
-    for (wchar_t& i : proposalLower)
-    {
-        i = towlower(i);
-    }
-    for (wchar_t& i : wordLower)
-    {
-        i = towlower(i);
-    }
-    return FindWord(proposalLower, wordLower);
+void sentence3()
+{
+    std::wcout << L"geeettttttt dunked on!!! ;)\n";
 }
 
 int main()
@@ -59,70 +29,11 @@ int main()
     _setmode(_fileno(stdin), _O_U16TEXT);
     _setmode(_fileno(stdout), _O_U16TEXT);
 
-    std::wstring proposal;
-    std::wcout << L"Введите предложение: ";
-    std::getline(std::wcin, proposal);
+    void (*functions[3])() = { sentence1, sentence2, sentence3 };
 
-    // 1 Задание
-    std::wstring result;
-    bool NewWord = true;
-    for (wchar_t i : proposal)
+    for (int i = 0; i < 3; i++)
     {
-        if (iswalpha(i))
-        {
-            if (NewWord)
-            {
-                result += towupper(i);
-                NewWord = false;
-            }
-            else
-            {
-                result += towlower(i);
-            }
-        }
-        else
-        {
-            result += i;
-            NewWord = true;
-        }
-    }
-
-    //2 Задание
-    if (proposal.empty())
-    {
-        std::wcout << L"Строка пустая";
-        return 0;
-    }
-
-    // 3 Задание
-    if (result.back() != '.')
-    {
-        result += '.';
-    }
-    std::wcout << L"Строка с изменениями: " << result;
-
-    std::wstring searchWord;
-    std::wcout << L"\nВведите слово для поиска: ";
-    std::wcin >> searchWord;
-
-    // 4 Задание
-    if (FindWord(result, searchWord))
-    {
-        std::wcout << L"Слово найдено (с учётом регистра).\n";
-    }
-    else
-    {
-        std::wcout << L"Слово не найдено (с учётом регистра).\n";
-    }
-
-    // 5 Задание
-    if (FindWordIgnoreCase(result, searchWord))
-    {
-        std::wcout << L"Слово найдено (без учёта регистра).\n";
-    }
-    else
-    {
-        std::wcout << L"Слово не найдено (без учёта регистра).\n";
+        functions[i]();
     }
 
     return 0;
